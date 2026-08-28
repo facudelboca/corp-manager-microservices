@@ -1,0 +1,157 @@
+version: "3.1"
+
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./docker-config/postgres/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - elastic
+
+  service-registry:
+    build: ./service-registry
+    container_name: service-registry
+    entrypoint: ["java", "-Xmx192m", "-XX:+UseSerialGC", "-jar", "app.jar"]
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 8761 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - elastic
+
+  config-server:
+    build: ./config-server
+    container_name: config-server
+    entrypoint: ["java", "-Xmx192m", "-XX:+UseSerialGC", "-jar", "app.jar"]
+    ports:
+      - "8088:8088"
+    environment:
+      SPRING_PROFILES_ACTIVE: native,docker
+    depends_on:
+      service-registry:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 8088 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      - elastic
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    entrypoint: ["java", "-Xmx192m", "-XX:+UseSerialGC", "-jar", "app.jar"]
+    ports:
+      - "8060:8060"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8088
+    depends_on:
+      config-server:
+        condition: service_healthy
+      service-registry:
+        condition: service_healthy
+    networks:
+      - elastic
+
+  auth-service:
+    build: ./auth-service
+    container_name: auth-service
+    entrypoint: ["java", "-Xmx192m", "-XX:+UseSerialGC", "-jar", "app.jar"]
+    ports:
+      - "8085:8085"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8088
+    depends_on:
+      config-server:
+        condition: service_healthy
+      service-registry:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks:
+      - elastic
+
+  employee-service:
+    build: ./employee-service
+    container_name: employee-service
+    entrypoint: ["java", "-Xmx192m", "-XX:+UseSerialGC", "-jar", "app.jar"]
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8088
+    depends_on:
+      config-server:
+        condition: service_healthy
+      service-registry:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks:
+      - elastic
+
+  department-service:
+    build: ./department-service
+    container_name: department-service
+    entrypoint: ["java", "-Xmx192m", "-XX:+UseSerialGC", "-jar", "app.jar"]
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8088
+    depends_on:
+      config-server:
+        condition: service_healthy
+      service-registry:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks:
+      - elastic
+
+  project-service:
+    build: ./project-service
+    container_name: project-service
+    entrypoint: ["java", "-Xmx192m", "-XX:+UseSerialGC", "-jar", "app.jar"]
+    ports:
+      - "8084:8084"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8088
+    depends_on:
+      config-server:
+        condition: service_healthy
+      service-registry:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks:
+      - elastic
+
+networks:
+  elastic:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
