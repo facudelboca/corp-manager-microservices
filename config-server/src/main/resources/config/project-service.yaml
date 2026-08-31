@@ -17,10 +17,16 @@ spring:
       enabled: true
   datasource:
     url: jdbc:postgresql://localhost:5432/project_db
-    username: admin
-    password: password
+    username: "${DB_USER:admin}"
+    password: "${DB_PASSWORD:password}"
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
       ddl-auto: update
     show-sql: true
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: "${RABBITMQ_USER:guest}"
+    password: "${RABBITMQ_PASS:guest}"
+

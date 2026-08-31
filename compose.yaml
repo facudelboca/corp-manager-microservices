@@ -91,28 +91,26 @@ services:
     networks:
       - elastic
 
-  employee-service:
-    build: ./employee-service
-    container_name: employee-service
-    entrypoint: ["java", "-Xmx192m", "-XX:+UseSerialGC", "-jar", "app.jar"]
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: rabbitmq
     ports:
-      - "8082:8082"
+      - "5672:5672"
+      - "15672:15672"
     environment:
-      SPRING_PROFILES_ACTIVE: docker
-      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8088
-    depends_on:
-      config-server:
-        condition: service_healthy
-      service-registry:
-        condition: service_healthy
-      postgres:
-        condition: service_healthy
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_running"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - elastic
 
-  department-service:
-    build: ./department-service
-    container_name: department-service
+  organization-service:
+    build: ./organization-service
+    container_name: organization-service
     entrypoint: ["java", "-Xmx192m", "-XX:+UseSerialGC", "-jar", "app.jar"]
     ports:
       - "8083:8083"
@@ -125,6 +123,27 @@ services:
       service-registry:
         condition: service_healthy
       postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - elastic
+
+  notification-service:
+    build: ./notification-service
+    container_name: notification-service
+    entrypoint: ["java", "-Xmx192m", "-XX:+UseSerialGC", "-jar", "app.jar"]
+    ports:
+      - "8086:8086"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8088
+    depends_on:
+      config-server:
+        condition: service_healthy
+      service-registry:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
     networks:
       - elastic
@@ -144,6 +163,8 @@ services:
       service-registry:
         condition: service_healthy
       postgres:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
     networks:
       - elastic

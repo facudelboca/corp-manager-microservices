@@ -6,3 +6,6 @@ eureka:
 spring:
   datasource:
     url: jdbc:postgresql://postgres:5432/project_db
+  rabbitmq:
+    host: rabbitmq
+

@@ -15,16 +15,10 @@ spring:
   cloud:
     gateway:
       routes:
-        - id: employee-service
-          uri: lb://employee-service
+        - id: organization-service
+          uri: lb://organization-service
           predicates:
-            - Path=/api/v1/employee/**
-          filters:
-            - name: AuthenticationFilter
-        - id: department-service
-          uri: lb://department-service
-          predicates:
-            - Path=/api/v1/department/**
+            - Path=/api/v1/organization/**
           filters:
             - name: AuthenticationFilter
         - id: auth-service
@@ -37,3 +31,12 @@ spring:
             - Path=/api/v1/project/**
           filters:
             - name: AuthenticationFilter
+        - id: notification-service
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/v1/notification/**
+          filters:
+            - name: AuthenticationFilter
+
+jwt:
+  secret: "${JWT_SECRET:NDM1OTQzOGY1ODQzOWZmNDMzODljYzhjNzIzNDI5MzQ4MmMyMzQ4OTI3MzQ4OTI3Mzg5NDc=}"

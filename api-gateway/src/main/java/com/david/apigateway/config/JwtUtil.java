@@ -12,7 +12,7 @@ import javax.crypto.SecretKey;
 @Component
 public class JwtUtil {
 
-    @Value("${jwt.secret:NDM1OTQzOGY1ODQzOWZmNDMzODljYzhjNzIzNDI5MzQ4MmMyMzQ4OTI3MzQ4OTI3Mzg5NDc=}")
+    @Value("${jwt.secret}")
     private String secret;
 
     public void validateToken(final String token) {

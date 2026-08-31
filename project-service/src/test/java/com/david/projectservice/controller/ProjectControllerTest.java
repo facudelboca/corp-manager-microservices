@@ -33,7 +33,7 @@ public class ProjectControllerTest {
     private TaskRepository taskRepository;
 
     @MockBean
-    private EmployeeClient employeeClient;
+    private com.david.projectservice.repository.ProjectMemberRepository projectMemberRepository;
 
     @Test
     public void testGetProjectStatistics() throws Exception {

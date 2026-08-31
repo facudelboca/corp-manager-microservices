@@ -1,9 +1,0 @@
-com\david\authservice\service\JwtService.class
-com\david\authservice\controller\AuthController.class
-com\david\authservice\repository\UserRepository.class
-com\david\authservice\model\User$UserBuilder.class
-com\david\authservice\config\SecurityConfig.class
-com\david\authservice\AuthServiceApplication.class
-com\david\authservice\model\User.class
-com\david\authservice\service\AuthService.class
-com\david\authservice\controller\AuthController$LoginRequest.class

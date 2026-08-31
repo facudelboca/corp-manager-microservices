@@ -23,12 +23,18 @@ public class ProjectController {
 
     private final ProjectRepository projectRepository;
     private final TaskRepository taskRepository;
-    private final EmployeeClient employeeClient;
+    private final com.david.projectservice.repository.ProjectMemberRepository projectMemberRepository;
 
     @GetMapping
     public ResponseEntity<List<Project>> findAll() {
         log.info("Find all projects");
         return ResponseEntity.ok(projectRepository.findAll());
+    }
+
+    @GetMapping("/members")
+    public ResponseEntity<List<com.david.projectservice.model.ProjectMember>> findAllMembers() {
+        log.info("Find all locally projected project members");
+        return ResponseEntity.ok(projectMemberRepository.findAll());
     }
 
     @PostMapping
@@ -47,21 +53,13 @@ public class ProjectController {
 
     @GetMapping("/{id}/details")
     public ResponseEntity<Project> getProjectDetails(@PathVariable Long id) {
-        log.info("Get project details with employees for project: {}", id);
+        log.info("Get project details with local member projection for project: {}", id);
         Project project = projectRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Project not found"));
 
-        if (project.getEmployeeIds() != null) {
-            List<Employee> resolvedEmployees = project.getEmployeeIds().stream()
-                    .map(empId -> {
-                        try {
-                            return employeeClient.findById(empId);
-                        } catch (Exception e) {
-                            log.error("Error resolving employee: {}", empId, e);
-                            return null;
-                        }
-                    })
-                    .filter(java.util.Objects::nonNull)
+        if (project.getEmployeeIds() != null && !project.getEmployeeIds().isEmpty()) {
+            List<Employee> resolvedEmployees = projectMemberRepository.findAllById(project.getEmployeeIds()).stream()
+                    .map(m -> new Employee(m.getId(), m.getDepartmentId(), m.getName(), m.getAge(), m.getPosition()))
                     .collect(Collectors.toList());
             project.setEmployees(resolvedEmployees);
         }
