@@ -8,7 +8,7 @@
 		<version>3.4.3</version>
 		<relativePath/>
 	</parent>
-	<groupId>com.david</groupId>
+	<groupId>com.corpmanager</groupId>
 	<artifactId>organization-service</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>organization-service</name>

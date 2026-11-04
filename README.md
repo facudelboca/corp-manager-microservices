@@ -119,3 +119,9 @@ Para validar que la lógica de negocio y las integraciones no se rompan, puedes 
 mvn test
 ```
 *Ejemplo:* El microservicio `project-service` incluye pruebas con **MockMvc** y **Mockito** para verificar que el cálculo de estadísticas de progreso de tareas mediante **Java Streams** sea exacto y devuelva respuestas JSON consistentes.
+
+---
+
+## 👤 Autor
+
+Desarrollado y mantenido por **[Facundo Del Boca](https://github.com/facudelboca)**.
